@@ -2,41 +2,74 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* SaaS Dashboard Design System - Modern Blue Theme */
 
 @layer base {
   :root {
+    /* Backgrounds */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-
+    --foreground: 222 19% 13%;
+    
+    /* Cards & Surfaces */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-
+    --card-foreground: 222 19% 13%;
+    
+    /* Popover */
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
-    --radius: 0.5rem;
+    --popover-foreground: 222 19% 13%;
+    
+    /* Primary Brand Colors - Professional Blue */
+    --primary: 213 94% 68%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 213 94% 88%;
+    --primary-dark: 213 94% 48%;
+    
+    /* Secondary */
+    --secondary: 213 22% 97%;
+    --secondary-foreground: 222 19% 13%;
+    
+    /* Muted */
+    --muted: 213 22% 97%;
+    --muted-foreground: 222 13% 44%;
+    
+    /* Accent */
+    --accent: 213 22% 97%;
+    --accent-foreground: 222 19% 13%;
+    
+    /* Status Colors */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    
+    /* Borders & Inputs */
+    --border: 213 27% 84%;
+    --input: 213 27% 84%;
+    --ring: 213 94% 68%;
+    
+    /* Sidebar Specific */
+    --sidebar-bg: 222 84% 5%;
+    --sidebar-foreground: 213 31% 91%;
+    --sidebar-border: 222 41% 20%;
+    --sidebar-accent: 213 94% 68%;
+    --sidebar-accent-hover: 213 94% 78%;
+    --sidebar-muted: 222 13% 44%;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(213 94% 68%), hsl(213 94% 78%));
+    --gradient-sidebar: linear-gradient(180deg, hsl(222 84% 5%), hsl(222 84% 4%));
+    --gradient-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(213 22% 99%));
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(222 19% 13% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(222 19% 13% / 0.1), 0 2px 4px -1px hsl(222 19% 13% / 0.06);
+    --shadow-lg: 0 10px 15px -3px hsl(222 19% 13% / 0.1), 0 4px 6px -2px hsl(222 19% 13% / 0.05);
+    --shadow-glow: 0 0 20px hsl(213 94% 68% / 0.15);
+    
+    /* Layout */
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 98%;
 
@@ -100,6 +133,45 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@layer components {
+  /* Button variants for SaaS dashboard */
+  .btn-sidebar {
+    @apply flex items-center w-full px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200;
+    @apply text-white/70 hover:text-white hover:bg-white/10;
+  }
+  
+  .btn-sidebar-active {
+    @apply btn-sidebar bg-white/10 text-white shadow-sm;
+  }
+  
+  .btn-quick-action {
+    @apply flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200;
+    @apply text-white/70 hover:text-white hover:bg-white/5 border border-white/10 hover:border-white/20;
+  }
+  
+  /* Badge styles */
+  .badge-notification {
+    @apply inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-xs font-medium;
+    @apply bg-primary text-primary-foreground rounded-full;
+  }
+}
+
+@layer utilities {
+  /* Custom shadows */
+  .shadow-sidebar {
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+  
+  /* Font family */
+  .font-inter {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
