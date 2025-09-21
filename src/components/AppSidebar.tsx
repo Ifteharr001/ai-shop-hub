@@ -113,15 +113,11 @@ export function AppSidebar() {
                 <SidebarMenuButton asChild className="p-0">
                   <NavLink to={item.url} className={getNavClasses(item.url)}>
                     <item.icon className="h-4 w-4 shrink-0" />
-                    {!collapsed && (
-                      <>
-                        <span className="flex-1 text-left">{item.title}</span>
-                        {item.badge && (
-                          <Badge variant="notification" className="ml-auto">
-                            {item.badge}
-                          </Badge>
-                        )}
-                      </>
+                    {!collapsed && <span className="flex-1 text-left">{item.title}</span>}
+                    {!collapsed && item.badge && (
+                      <Badge variant="notification" className="ml-auto">
+                        {item.badge}
+                      </Badge>
                     )}
                   </NavLink>
                 </SidebarMenuButton>

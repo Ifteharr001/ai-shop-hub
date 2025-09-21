@@ -16,10 +16,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="flex-1 flex flex-col">
           {/* Mobile Header */}
           <header className="lg:hidden flex items-center h-14 px-4 border-b border-border bg-card">
-            <SidebarTrigger asChild>
-              <Button variant="ghost" size="sm" className="mr-2">
-                <Menu className="h-4 w-4" />
-              </Button>
+            <SidebarTrigger className="mr-2">
+              <Menu className="h-4 w-4" />
             </SidebarTrigger>
             <h1 className="font-semibold">Dashboard</h1>
           </header>
