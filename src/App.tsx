@@ -11,6 +11,7 @@ import Billing from "./pages/Billing";
 import PaymentReminders from "./pages/PaymentReminders";
 import BroadcastMessages from "./pages/BroadcastMessages";
 import AddProduct from "./pages/AddProduct";
+import TestAutoReply from "./pages/TestAutoReply";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
           <Route path="/billing" element={<Billing />} />
           <Route path="/broadcast" element={<BroadcastMessages />} />
           <Route path="/add-product" element={<AddProduct />} />
+          <Route path="/test-auto-reply" element={<TestAutoReply />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
