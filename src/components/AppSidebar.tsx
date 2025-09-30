@@ -41,9 +41,9 @@ const mainNavItems = [
 ]
 
 const quickActions = [
-  { title: "Add Product", icon: Plus },
-  { title: "Send Broadcast", icon: Send },
-  { title: "Test Auto-Reply", icon: TestTube },
+  { title: "Add Product", url: "/add-product", icon: Plus },
+  { title: "Send Broadcast", url: "/broadcast", icon: Send },
+  { title: "Test Auto-Reply", url: "/test-auto-reply", icon: TestTube },
 ]
 
 export function AppSidebar() {
@@ -135,13 +135,14 @@ export function AppSidebar() {
           )}
           <div className="space-y-2">
             {quickActions.map((action) => (
-              <button
+              <NavLink
                 key={action.title}
+                to={action.url}
                 className="btn-quick-action w-full"
               >
                 <action.icon className="h-4 w-4 shrink-0" />
                 {!collapsed && <span>{action.title}</span>}
-              </button>
+              </NavLink>
             ))}
           </div>
         </div>

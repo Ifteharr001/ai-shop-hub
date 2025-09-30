@@ -3,8 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { TrendingUp, Users, ShoppingCart, DollarSign } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
 const Index = () => {
+  const navigate = useNavigate();
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -104,19 +106,34 @@ const Index = () => {
               <CardDescription>Commonly used features</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button className="w-full justify-start" variant="outline">
+              <Button 
+                className="w-full justify-start" 
+                variant="outline"
+                onClick={() => navigate("/analytics")}
+              >
                 <TrendingUp className="mr-2 h-4 w-4" />
                 View Analytics
               </Button>
-              <Button className="w-full justify-start" variant="outline">
+              <Button 
+                className="w-full justify-start" 
+                variant="outline"
+                onClick={() => navigate("/customers")}
+              >
                 <Users className="mr-2 h-4 w-4" />
                 Manage Customers
               </Button>
-              <Button className="w-full justify-start" variant="outline">
+              <Button 
+                className="w-full justify-start" 
+                variant="outline"
+                onClick={() => navigate("/orders")}
+              >
                 <ShoppingCart className="mr-2 h-4 w-4" />
                 Process Orders
               </Button>
-              <Button className="w-full justify-start bg-gradient-primary text-white">
+              <Button 
+                className="w-full justify-start bg-gradient-primary text-white"
+                onClick={() => navigate("/analytics")}
+              >
                 <DollarSign className="mr-2 h-4 w-4" />
                 Generate Report
               </Button>
