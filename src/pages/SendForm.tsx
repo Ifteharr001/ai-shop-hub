@@ -8,85 +8,101 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Plus, Send, Copy, Edit, Trash2, FileText, CheckCircle, Clock, XCircle, Download, MessageCircle, Instagram, MessageSquare } from "lucide-react"
+import { Plus, Send, Copy, Trash2, CheckCircle, Clock, ExternalLink, MessageCircle, Instagram, MessageSquare, Eye, Link as LinkIcon } from "lucide-react"
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 
-const formTemplates = [
-  {
-    id: 1,
-    name: "Order Form",
-    description: "Standard order form for products",
-    fields: ["Customer Name", "Phone Number", "Address", "Product Selection", "Quantity", "Notes"],
-    used: 245,
-    filled: 198,
-  },
-  {
-    id: 2,
-    name: "Inquiry Form",
-    description: "General inquiry and questions",
-    fields: ["Customer Name", "Phone Number", "Email", "Inquiry Type", "Message"],
-    used: 132,
-    filled: 98,
-  },
-  {
-    id: 3,
-    name: "Pre-Order Form",
-    description: "Form for pre-ordering products",
-    fields: ["Customer Name", "Phone Number", "Product", "Expected Quantity", "Preferred Delivery Date"],
-    used: 78,
-    filled: 65,
-  },
+interface FormField {
+  id: string
+  label: string
+  type: string
+  required: boolean
+  options?: string[]
+}
+
+const defaultFields: FormField[] = [
+  { id: "name", label: "Customer Name", type: "text", required: true },
+  { id: "phone", label: "Phone Number", type: "tel", required: true },
+  { id: "address", label: "Address", type: "textarea", required: false },
+  { id: "product", label: "Product Selection", type: "select", required: true, options: ["Product A", "Product B", "Product C"] },
+  { id: "quantity", label: "Quantity", type: "number", required: true },
+  { id: "notes", label: "Notes / Special Request", type: "textarea", required: false },
 ]
 
 const sentFormsHistory = [
   {
-    id: "F001",
+    id: "ORDER123",
     customer: "Sarah Johnson",
     phone: "+1234567890",
-    formName: "Order Form",
     platform: "WhatsApp",
-    sentDate: "2025-03-28",
+    link: "https://yourapp.com/form/ORDER123",
     status: "Filled",
+    date: "2025-03-28",
   },
   {
-    id: "F002",
+    id: "ORDER124",
     customer: "Mike Chen",
     phone: "+1234567891",
-    formName: "Inquiry Form",
     platform: "Messenger",
-    sentDate: "2025-03-28",
+    link: "https://yourapp.com/form/ORDER124",
     status: "Pending",
+    date: "2025-03-28",
   },
   {
-    id: "F003",
+    id: "ORDER125",
     customer: "Emma Davis",
     phone: "+1234567892",
-    formName: "Pre-Order Form",
     platform: "Instagram",
-    sentDate: "2025-03-27",
+    link: "https://yourapp.com/form/ORDER125",
     status: "Filled",
+    date: "2025-03-27",
   },
   {
-    id: "F004",
+    id: "ORDER126",
     customer: "John Smith",
     phone: "+1234567893",
-    formName: "Order Form",
     platform: "WhatsApp",
-    sentDate: "2025-03-27",
-    status: "Abandoned",
+    link: "https://yourapp.com/form/ORDER126",
+    status: "Sent",
+    date: "2025-03-27",
   },
 ]
 
 const SendForm = () => {
   const { toast } = useToast()
-  const [selectedTemplate, setSelectedTemplate] = useState(formTemplates[0])
+  const [formFields, setFormFields] = useState<FormField[]>(defaultFields)
+  const [formName, setFormName] = useState("Order Form")
+  const [generatedLink, setGeneratedLink] = useState("")
   const [selectedPlatform, setSelectedPlatform] = useState("whatsapp")
   const [customerContact, setCustomerContact] = useState("")
-  const [quickMessage, setQuickMessage] = useState("")
-  const [isCreateFormOpen, setIsCreateFormOpen] = useState(false)
+  const [quickMessage, setQuickMessage] = useState("Please fill this form to confirm your order.")
+  const [statusFilter, setStatusFilter] = useState("all")
+
+  const handleGenerateLink = () => {
+    const formId = `ORDER${Math.floor(Math.random() * 10000)}`
+    const link = `https://yourapp.com/form/${formId}`
+    setGeneratedLink(link)
+    toast({
+      title: "Link Generated",
+      description: "Your unique form link has been created.",
+    })
+  }
+
+  const handleCopyLink = () => {
+    if (generatedLink) {
+      navigator.clipboard.writeText(generatedLink)
+      toast({
+        title: "Link Copied",
+        description: "Form link copied to clipboard.",
+      })
+    } else {
+      toast({
+        title: "No Link Available",
+        description: "Please generate a link first.",
+        variant: "destructive",
+      })
+    }
+  }
 
   const handleSendForm = () => {
     if (!customerContact) {
@@ -98,19 +114,34 @@ const SendForm = () => {
       return
     }
 
+    if (!generatedLink) {
+      toast({
+        title: "No Link Generated",
+        description: "Please generate a form link first.",
+        variant: "destructive",
+      })
+      return
+    }
+
     toast({
       title: "Form Sent Successfully",
-      description: `${selectedTemplate.name} has been sent via ${selectedPlatform}.`,
+      description: `Form link sent to customer via ${selectedPlatform}.`,
     })
     setCustomerContact("")
-    setQuickMessage("")
   }
 
-  const handleExportResponses = () => {
-    toast({
-      title: "Export Started",
-      description: "Form responses are being exported to CSV.",
-    })
+  const handleAddCustomField = () => {
+    const newField: FormField = {
+      id: `custom_${Date.now()}`,
+      label: "Custom Field",
+      type: "text",
+      required: false,
+    }
+    setFormFields([...formFields, newField])
+  }
+
+  const handleRemoveField = (fieldId: string) => {
+    setFormFields(formFields.filter(field => field.id !== fieldId))
   }
 
   const getStatusIcon = (status: string) => {
@@ -119,8 +150,8 @@ const SendForm = () => {
         return <CheckCircle className="h-4 w-4 text-green-600" />
       case "Pending":
         return <Clock className="h-4 w-4 text-yellow-600" />
-      case "Abandoned":
-        return <XCircle className="h-4 w-4 text-red-600" />
+      case "Sent":
+        return <Send className="h-4 w-4 text-blue-600" />
       default:
         return null
     }
@@ -130,7 +161,7 @@ const SendForm = () => {
     const variants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
       Filled: "default",
       Pending: "secondary",
-      Abandoned: "destructive",
+      Sent: "outline",
     }
     return <Badge variant={variants[status] || "outline"}>{status}</Badge>
   }
@@ -148,6 +179,10 @@ const SendForm = () => {
     }
   }
 
+  const filteredForms = statusFilter === "all" 
+    ? sentFormsHistory 
+    : sentFormsHistory.filter(form => form.status.toLowerCase() === statusFilter)
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -155,200 +190,155 @@ const SendForm = () => {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Send Form</h1>
-            <p className="text-muted-foreground">Quickly send product/order forms to customers.</p>
+            <p className="text-muted-foreground">Generate and send order forms to customers instantly.</p>
           </div>
-          <Dialog open={isCreateFormOpen} onOpenChange={setIsCreateFormOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Create New Form
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Create New Form Template</DialogTitle>
-                <DialogDescription>Design a custom form template for your customers.</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label>Form Name</Label>
-                  <Input placeholder="e.g., Custom Order Form" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Description</Label>
-                  <Input placeholder="Brief description of the form" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Form Fields</Label>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Checkbox id="field1" defaultChecked />
-                      <Label htmlFor="field1" className="cursor-pointer">Customer Name</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Checkbox id="field2" defaultChecked />
-                      <Label htmlFor="field2" className="cursor-pointer">Phone Number</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Checkbox id="field3" defaultChecked />
-                      <Label htmlFor="field3" className="cursor-pointer">Address</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Checkbox id="field4" />
-                      <Label htmlFor="field4" className="cursor-pointer">Email</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Checkbox id="field5" />
-                      <Label htmlFor="field5" className="cursor-pointer">Product Selection</Label>
-                    </div>
-                  </div>
-                </div>
-                <Button className="w-full">Create Form Template</Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        {/* Analytics Cards */}
-        <div className="grid gap-4 md:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Forms Sent</CardTitle>
-              <Send className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">455</div>
-              <p className="text-xs text-muted-foreground">+12% from last month</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Forms Filled</CardTitle>
-              <CheckCircle className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">361</div>
-              <p className="text-xs text-muted-foreground">79.3% completion rate</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pending</CardTitle>
-              <Clock className="h-4 w-4 text-yellow-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">68</div>
-              <p className="text-xs text-muted-foreground">Awaiting response</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Abandoned</CardTitle>
-              <XCircle className="h-4 w-4 text-red-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">26</div>
-              <p className="text-xs text-muted-foreground">5.7% abandonment rate</p>
-            </CardContent>
-          </Card>
+          <Button onClick={handleGenerateLink}>
+            <Plus className="mr-2 h-4 w-4" />
+            Create New Form
+          </Button>
         </div>
 
         {/* Main Content Grid */}
         <div className="grid gap-6 lg:grid-cols-3">
-          {/* Form Templates (Left Side) */}
-          <Card className="lg:col-span-1">
+          {/* Form Builder Panel (Left/Main) */}
+          <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>Form Templates</CardTitle>
-              <CardDescription>Select a form template to send</CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Form Builder</CardTitle>
+                  <CardDescription>Customize your order/inquiry form</CardDescription>
+                </div>
+                <Button variant="outline" size="sm">
+                  <Eye className="mr-2 h-4 w-4" />
+                  Preview Form
+                </Button>
+              </div>
             </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[500px] pr-4">
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="form-name">Form Name</Label>
+                <Input
+                  id="form-name"
+                  value={formName}
+                  onChange={(e) => setFormName(e.target.value)}
+                  placeholder="e.g., Order Form"
+                />
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-base">Form Fields</Label>
+                  <Button variant="outline" size="sm" onClick={handleAddCustomField}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Custom Field
+                  </Button>
+                </div>
+
                 <div className="space-y-3">
-                  {formTemplates.map((template) => (
-                    <Card
-                      key={template.id}
-                      className={`cursor-pointer transition-all hover:shadow-md ${
-                        selectedTemplate.id === template.id ? "border-primary ring-2 ring-primary" : ""
-                      }`}
-                      onClick={() => setSelectedTemplate(template)}
-                    >
-                      <CardHeader className="p-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <CardTitle className="text-base">{template.name}</CardTitle>
-                            <CardDescription className="text-xs">{template.description}</CardDescription>
+                  {formFields.map((field) => (
+                    <Card key={field.id} className="p-4">
+                      <div className="flex items-start gap-4">
+                        <div className="flex-1 space-y-3">
+                          <div className="flex items-center gap-2">
+                            <Input
+                              value={field.label}
+                              onChange={(e) => {
+                                setFormFields(formFields.map(f => 
+                                  f.id === field.id ? { ...f, label: e.target.value } : f
+                                ))
+                              }}
+                              placeholder="Field label"
+                              className="font-medium"
+                            />
+                            <Select
+                              value={field.type}
+                              onValueChange={(value) => {
+                                setFormFields(formFields.map(f => 
+                                  f.id === field.id ? { ...f, type: value } : f
+                                ))
+                              }}
+                            >
+                              <SelectTrigger className="w-[140px]">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="text">Text</SelectItem>
+                                <SelectItem value="tel">Phone</SelectItem>
+                                <SelectItem value="number">Number</SelectItem>
+                                <SelectItem value="textarea">Textarea</SelectItem>
+                                <SelectItem value="select">Select</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </div>
-                          <FileText className="h-5 w-5 text-muted-foreground" />
+                          <div className="flex items-center gap-2">
+                            <Checkbox
+                              id={`required-${field.id}`}
+                              checked={field.required}
+                              onCheckedChange={(checked) => {
+                                setFormFields(formFields.map(f => 
+                                  f.id === field.id ? { ...f, required: checked === true } : f
+                                ))
+                              }}
+                            />
+                            <Label htmlFor={`required-${field.id}`} className="text-sm cursor-pointer">
+                              Required field
+                            </Label>
+                          </div>
                         </div>
-                      </CardHeader>
-                      <CardContent className="p-4 pt-0">
-                        <div className="space-y-2">
-                          <div className="flex gap-2 text-xs text-muted-foreground">
-                            <span>{template.fields.length} fields</span>
-                            <span>•</span>
-                            <span>Used {template.used}x</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button variant="ghost" size="sm" className="h-7 w-full">
-                              <Copy className="mr-1 h-3 w-3" />
-                              Duplicate
-                            </Button>
-                            <Button variant="ghost" size="sm" className="h-7 w-full">
-                              <Edit className="mr-1 h-3 w-3" />
-                              Edit
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleRemoveField(field.id)}
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </Card>
                   ))}
                 </div>
-              </ScrollArea>
+              </div>
             </CardContent>
           </Card>
 
-          {/* Form Builder & Send Options (Center & Right) */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Form Preview */}
+          {/* Form Link Generator & Send Options (Right Panel) */}
+          <div className="space-y-6">
+            {/* Link Generator */}
             <Card>
               <CardHeader>
-                <CardTitle>Form Preview</CardTitle>
-                <CardDescription>Real-time preview of {selectedTemplate.name}</CardDescription>
+                <CardTitle>Form Link Generator</CardTitle>
+                <CardDescription>Generate unique shareable link</CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4 rounded-lg border bg-muted/50 p-6">
-                  <div className="space-y-2">
-                    <h3 className="font-semibold text-lg">{selectedTemplate.name}</h3>
-                    <p className="text-sm text-muted-foreground">{selectedTemplate.description}</p>
-                  </div>
-                  <Separator />
-                  <div className="space-y-4">
-                    {selectedTemplate.fields.map((field, index) => (
-                      <div key={index} className="space-y-2">
-                        <Label>{field}</Label>
-                        {field.includes("Notes") || field.includes("Message") ? (
-                          <Textarea placeholder={`Enter ${field.toLowerCase()}`} className="bg-background" />
-                        ) : field.includes("Selection") || field.includes("Type") ? (
-                          <Select>
-                            <SelectTrigger className="bg-background">
-                              <SelectValue placeholder={`Select ${field.toLowerCase()}`} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="option1">Option 1</SelectItem>
-                              <SelectItem value="option2">Option 2</SelectItem>
-                              <SelectItem value="option3">Option 3</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <Input placeholder={`Enter ${field.toLowerCase()}`} className="bg-background" />
-                        )}
+              <CardContent className="space-y-4">
+                <Button className="w-full" onClick={handleGenerateLink}>
+                  <LinkIcon className="mr-2 h-4 w-4" />
+                  Generate Link
+                </Button>
+
+                {generatedLink && (
+                  <div className="space-y-3">
+                    <Separator />
+                    <div className="space-y-2">
+                      <Label className="text-xs text-muted-foreground">Generated Link</Label>
+                      <div className="flex items-center gap-2 p-3 rounded-md bg-muted text-sm break-all">
+                        {generatedLink}
                       </div>
-                    ))}
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Button variant="outline" className="flex-1" onClick={handleCopyLink}>
+                        <Copy className="mr-2 h-4 w-4" />
+                        Copy Link
+                      </Button>
+                      <Button variant="outline" className="flex-1" onClick={() => window.open(generatedLink, '_blank')}>
+                        <ExternalLink className="mr-2 h-4 w-4" />
+                        Open
+                      </Button>
+                    </div>
                   </div>
-                  <Button className="w-full" disabled>
-                    Submit Form
-                  </Button>
-                </div>
+                )}
               </CardContent>
             </Card>
 
@@ -356,37 +346,36 @@ const SendForm = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Send Options</CardTitle>
-                <CardDescription>Choose platform and customer details</CardDescription>
+                <CardDescription>Send link to customers</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Select Platform</Label>
-                  <div className="grid grid-cols-3 gap-2">
-                    <Button
-                      variant={selectedPlatform === "whatsapp" ? "default" : "outline"}
-                      onClick={() => setSelectedPlatform("whatsapp")}
-                      className="w-full"
-                    >
-                      <MessageCircle className="mr-2 h-4 w-4" />
-                      WhatsApp
-                    </Button>
-                    <Button
-                      variant={selectedPlatform === "messenger" ? "default" : "outline"}
-                      onClick={() => setSelectedPlatform("messenger")}
-                      className="w-full"
-                    >
-                      <MessageSquare className="mr-2 h-4 w-4" />
-                      Messenger
-                    </Button>
-                    <Button
-                      variant={selectedPlatform === "instagram" ? "default" : "outline"}
-                      onClick={() => setSelectedPlatform("instagram")}
-                      className="w-full"
-                    >
-                      <Instagram className="mr-2 h-4 w-4" />
-                      Instagram
-                    </Button>
-                  </div>
+                  <Label>Choose Platform</Label>
+                  <Select value={selectedPlatform} onValueChange={setSelectedPlatform}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="whatsapp">
+                        <div className="flex items-center gap-2">
+                          <MessageCircle className="h-4 w-4" />
+                          WhatsApp
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="messenger">
+                        <div className="flex items-center gap-2">
+                          <MessageSquare className="h-4 w-4" />
+                          Messenger
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="instagram">
+                        <div className="flex items-center gap-2">
+                          <Instagram className="h-4 w-4" />
+                          Instagram
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="space-y-2">
@@ -399,7 +388,7 @@ const SendForm = () => {
                       selectedPlatform === "whatsapp"
                         ? "+1234567890"
                         : selectedPlatform === "messenger"
-                        ? "Messenger ID or Username"
+                        ? "Messenger ID"
                         : "Instagram Username"
                     }
                     value={customerContact}
@@ -411,7 +400,7 @@ const SendForm = () => {
                   <Label htmlFor="quick-message">Quick Message (Optional)</Label>
                   <Textarea
                     id="quick-message"
-                    placeholder="e.g., Please fill out this form to confirm your order."
+                    placeholder="Enter message to send with the link"
                     rows={3}
                     value={quickMessage}
                     onChange={(e) => setQuickMessage(e.target.value)}
@@ -420,25 +409,32 @@ const SendForm = () => {
 
                 <Button className="w-full" onClick={handleSendForm}>
                   <Send className="mr-2 h-4 w-4" />
-                  Send Form Now
+                  Send Form
                 </Button>
               </CardContent>
             </Card>
           </div>
         </div>
 
-        {/* Sent Forms History */}
+        {/* Form History / Status */}
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Sent Forms History</CardTitle>
-                <CardDescription>Track sent forms and their completion status</CardDescription>
+                <CardTitle>Form History / Status</CardTitle>
+                <CardDescription>Track sent forms and submission status</CardDescription>
               </div>
-              <Button variant="outline" onClick={handleExportResponses}>
-                <Download className="mr-2 h-4 w-4" />
-                Export Responses
-              </Button>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Forms</SelectItem>
+                  <SelectItem value="filled">Filled</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="sent">Sent</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </CardHeader>
           <CardContent>
@@ -447,42 +443,58 @@ const SendForm = () => {
                 <table className="w-full">
                   <thead className="border-b bg-muted/50">
                     <tr>
-                      <th className="p-3 text-left text-sm font-medium">Form ID</th>
-                      <th className="p-3 text-left text-sm font-medium">Customer</th>
-                      <th className="p-3 text-left text-sm font-medium">Phone/Contact</th>
-                      <th className="p-3 text-left text-sm font-medium">Form Name</th>
+                      <th className="p-3 text-left text-sm font-medium">Customer Name</th>
                       <th className="p-3 text-left text-sm font-medium">Platform</th>
-                      <th className="p-3 text-left text-sm font-medium">Sent Date</th>
+                      <th className="p-3 text-left text-sm font-medium">Link</th>
                       <th className="p-3 text-left text-sm font-medium">Status</th>
+                      <th className="p-3 text-left text-sm font-medium">Date</th>
                       <th className="p-3 text-left text-sm font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {sentFormsHistory.map((form) => (
+                    {filteredForms.map((form) => (
                       <tr key={form.id} className="border-b last:border-b-0 hover:bg-muted/30">
-                        <td className="p-3 text-sm font-medium">{form.id}</td>
-                        <td className="p-3 text-sm">{form.customer}</td>
-                        <td className="p-3 text-sm text-muted-foreground">{form.phone}</td>
-                        <td className="p-3 text-sm">{form.formName}</td>
                         <td className="p-3">
-                          <div className="flex items-center gap-1 text-sm">
+                          <div>
+                            <div className="text-sm font-medium">{form.customer}</div>
+                            <div className="text-xs text-muted-foreground">{form.phone}</div>
+                          </div>
+                        </td>
+                        <td className="p-3">
+                          <div className="flex items-center gap-2 text-sm">
                             {getPlatformIcon(form.platform)}
                             {form.platform}
                           </div>
                         </td>
-                        <td className="p-3 text-sm text-muted-foreground">{form.sentDate}</td>
+                        <td className="p-3">
+                          <div className="flex items-center gap-2">
+                            <code className="text-xs bg-muted px-2 py-1 rounded">{form.id}</code>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-6 w-6 p-0"
+                              onClick={() => {
+                                navigator.clipboard.writeText(form.link)
+                                toast({ title: "Link Copied", description: "Form link copied to clipboard." })
+                              }}
+                            >
+                              <Copy className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </td>
                         <td className="p-3">
                           <div className="flex items-center gap-2">
                             {getStatusIcon(form.status)}
                             {getStatusBadge(form.status)}
                           </div>
                         </td>
+                        <td className="p-3 text-sm text-muted-foreground">{form.date}</td>
                         <td className="p-3">
                           <div className="flex gap-1">
-                            <Button variant="ghost" size="sm">
+                            <Button variant="ghost" size="sm" onClick={() => window.open(form.link, '_blank')}>
                               View
                             </Button>
-                            {form.status === "Pending" && (
+                            {(form.status === "Pending" || form.status === "Sent") && (
                               <Button variant="ghost" size="sm">
                                 Resend
                               </Button>
