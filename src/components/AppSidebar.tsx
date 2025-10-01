@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Menu,
+  FileText,
 } from "lucide-react"
 
 import {
@@ -34,6 +35,7 @@ import userAvatar from "@/assets/user-avatar.jpg"
 const mainNavItems = [
   { title: "Dashboard", url: "/", icon: Home },
   { title: "Conversations", url: "/conversations", icon: MessageSquare, badge: 5 },
+  { title: "Send Form", url: "/send-form", icon: FileText },
   { title: "Orders", url: "/orders", icon: ShoppingBag },
   { title: "Payment Reminders", url: "/payments", icon: Bell },
   { title: "Settings", url: "/settings", icon: Settings },
