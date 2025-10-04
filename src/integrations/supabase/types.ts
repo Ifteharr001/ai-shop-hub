@@ -14,6 +14,138 @@ export type Database = {
   }
   public: {
     Tables: {
+      courier_connections: {
+        Row: {
+          api_key: string | null
+          client_id: string | null
+          client_secret: string | null
+          courier_service: Database["public"]["Enums"]["courier_service"]
+          created_at: string
+          id: string
+          is_connected: boolean
+          is_default: boolean
+          pickup_address: string | null
+          sender_name: string | null
+          sender_phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          api_key?: string | null
+          client_id?: string | null
+          client_secret?: string | null
+          courier_service: Database["public"]["Enums"]["courier_service"]
+          created_at?: string
+          id?: string
+          is_connected?: boolean
+          is_default?: boolean
+          pickup_address?: string | null
+          sender_name?: string | null
+          sender_phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key?: string | null
+          client_id?: string | null
+          client_secret?: string | null
+          courier_service?: Database["public"]["Enums"]["courier_service"]
+          created_at?: string
+          id?: string
+          is_connected?: boolean
+          is_default?: boolean
+          pickup_address?: string | null
+          sender_name?: string | null
+          sender_phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      deliveries: {
+        Row: {
+          actual_delivery_date: string | null
+          courier_service: Database["public"]["Enums"]["courier_service"]
+          created_at: string
+          customer_name: string
+          customer_phone: string
+          delivery_address: string
+          delivery_fee: number | null
+          estimated_delivery_date: string | null
+          id: string
+          notes: string | null
+          order_id: string
+          product_details: Json | null
+          status: Database["public"]["Enums"]["delivery_status"]
+          tracking_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          actual_delivery_date?: string | null
+          courier_service: Database["public"]["Enums"]["courier_service"]
+          created_at?: string
+          customer_name: string
+          customer_phone: string
+          delivery_address: string
+          delivery_fee?: number | null
+          estimated_delivery_date?: string | null
+          id?: string
+          notes?: string | null
+          order_id: string
+          product_details?: Json | null
+          status?: Database["public"]["Enums"]["delivery_status"]
+          tracking_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          actual_delivery_date?: string | null
+          courier_service?: Database["public"]["Enums"]["courier_service"]
+          created_at?: string
+          customer_name?: string
+          customer_phone?: string
+          delivery_address?: string
+          delivery_fee?: number | null
+          estimated_delivery_date?: string | null
+          id?: string
+          notes?: string | null
+          order_id?: string
+          product_details?: Json | null
+          status?: Database["public"]["Enums"]["delivery_status"]
+          tracking_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      delivery_settings: {
+        Row: {
+          auto_send_enabled: boolean
+          created_at: string
+          delivery_fee_paid_by: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auto_send_enabled?: boolean
+          created_at?: string
+          delivery_fee_paid_by?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_send_enabled?: boolean
+          created_at?: string
+          delivery_fee_paid_by?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string | null
@@ -61,7 +193,14 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      courier_service: "steadfast" | "pathao" | "redx" | "ecourier" | "custom"
+      delivery_status:
+        | "pending"
+        | "picked_up"
+        | "in_transit"
+        | "delivered"
+        | "cancelled"
+        | "returned"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -188,6 +327,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      courier_service: ["steadfast", "pathao", "redx", "ecourier", "custom"],
+      delivery_status: [
+        "pending",
+        "picked_up",
+        "in_transit",
+        "delivered",
+        "cancelled",
+        "returned",
+      ],
+    },
   },
 } as const

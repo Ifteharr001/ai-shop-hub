@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Menu,
   FileText,
+  Truck,
 } from "lucide-react"
 
 import {
@@ -37,6 +38,7 @@ const mainNavItems = [
   { title: "Conversations", url: "/conversations", icon: MessageSquare, badge: 5 },
   { title: "Send Form", url: "/send-form", icon: FileText },
   { title: "Orders", url: "/orders", icon: ShoppingBag },
+  { title: "Delivery Integration", url: "/delivery", icon: Truck },
   { title: "Payment Reminders", url: "/payments", icon: Bell },
   { title: "Settings", url: "/settings", icon: Settings },
   { title: "Subscription & Billing", url: "/billing", icon: CreditCard },

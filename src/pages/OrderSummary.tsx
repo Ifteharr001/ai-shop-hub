@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router-dom";
+import { SendForDeliveryDialog } from "@/components/SendForDeliveryDialog";
 import { 
   ArrowLeft, 
   MessageCircle, 
@@ -76,6 +78,7 @@ const platformIcons = {
 
 export default function OrderSummary() {
   const navigate = useNavigate();
+  const [deliveryDialogOpen, setDeliveryDialogOpen] = useState(false);
   const subtotal = orderData.products.reduce((sum, product) => sum + product.total, 0);
   const PlatformIcon = platformIcons[orderData.customer.platform as keyof typeof platformIcons];
 
@@ -259,6 +262,13 @@ export default function OrderSummary() {
                 <CardTitle className="text-xl">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
+                <Button 
+                  className="w-full justify-start" 
+                  onClick={() => setDeliveryDialogOpen(true)}
+                >
+                  <Truck className="h-4 w-4 mr-2" />
+                  Send for Delivery
+                </Button>
                 <Button className="w-full justify-start" variant="outline">
                   <FileText className="h-4 w-4 mr-2" />
                   Send Invoice
@@ -275,6 +285,13 @@ export default function OrderSummary() {
             </Card>
           </div>
         </div>
+
+        {/* Send for Delivery Dialog */}
+        <SendForDeliveryDialog
+          open={deliveryDialogOpen}
+          onOpenChange={setDeliveryDialogOpen}
+          orderId={orderData.orderId}
+        />
       </div>
     </DashboardLayout>
   );

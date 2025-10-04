@@ -19,6 +19,7 @@ import Analytics from "./pages/Analytics";
 import SendForm from "./pages/SendForm";
 import TrialExpired from "./pages/TrialExpired";
 import OrderSummary from "./pages/OrderSummary";
+import DeliveryIntegration from "./pages/DeliveryIntegration";
 import NotFound from "./pages/NotFound";
 
 const App = () => {
@@ -52,6 +53,7 @@ const App = () => {
           <Route path="/send-form" element={<SendForm />} />
           <Route path="/trial-expired" element={<TrialExpired />} />
           <Route path="/order-summary/:id?" element={<OrderSummary />} />
+          <Route path="/delivery" element={<DeliveryIntegration />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
