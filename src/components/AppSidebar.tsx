@@ -47,7 +47,7 @@ const mainNavItems = [
 const quickActions = [
   { title: "Add Product", url: "/add-product", icon: Plus },
   { title: "Send Broadcast", url: "/broadcast", icon: Send },
-  { title: "Test Auto-Reply", url: "/test-auto-reply", icon: TestTube },
+  { title: "Test AI Reply", url: "/test-ai-reply", icon: TestTube },
 ]
 
 export function AppSidebar() {

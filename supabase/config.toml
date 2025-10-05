@@ -1,1 +1,7 @@
 project_id = "ovchaftxgpwlomjvkkin"
+
+[functions.send-trial-reminder]
+verify_jwt = false
+
+[functions.generate-ai-reply]
+verify_jwt = false

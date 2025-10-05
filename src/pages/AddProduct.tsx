@@ -5,466 +5,294 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
-import { 
-  Package, 
-  Upload, 
-  DollarSign, 
-  Tag, 
-  Truck, 
-  Search, 
-  Save, 
-  Eye,
-  X,
-  ImageIcon
-} from "lucide-react";
+import { useProducts } from "@/hooks/useProducts";
+import { Package, DollarSign, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function AddProduct() {
-  const { toast } = useToast();
+  const { products, isLoading, createProduct, updateProduct, deleteProduct } = useProducts();
+  
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
-    sku: "",
+    price: "",
     description: "",
-    regularPrice: "",
-    discountPrice: "",
-    stockQuantity: "",
-    weight: "",
-    dimensions: "",
-    metaTitle: "",
-    metaDescription: "",
-    category: "",
-    tags: [] as string[],
-    trackInventory: true,
-    freeShipping: false,
-    isVisible: true
+    stock: "",
+    image_url: "",
   });
-  
-  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [primaryImageIndex, setPrimaryImageIndex] = useState(0);
-  const [newTag, setNewTag] = useState("");
 
-  const handleInputChange = (field: string, value: any) => {
+  const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (files) {
-      // Simulate file upload - in real app, upload to server
-      const newImages = Array.from(files).map(file => URL.createObjectURL(file));
-      setUploadedImages(prev => [...prev, ...newImages]);
-    }
-  };
-
-  const removeImage = (index: number) => {
-    setUploadedImages(prev => prev.filter((_, i) => i !== index));
-    if (primaryImageIndex >= index && primaryImageIndex > 0) {
-      setPrimaryImageIndex(prev => prev - 1);
-    }
-  };
-
-  const addTag = () => {
-    if (newTag.trim() && !formData.tags.includes(newTag.trim())) {
-      handleInputChange("tags", [...formData.tags, newTag.trim()]);
-      setNewTag("");
-    }
-  };
-
-  const removeTag = (tagToRemove: string) => {
-    handleInputChange("tags", formData.tags.filter(tag => tag !== tagToRemove));
-  };
-
-  const handleSaveDraft = () => {
-    toast({
-      title: "✅ Draft Saved",
-      description: "Product has been saved as draft",
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      price: "",
+      description: "",
+      stock: "",
+      image_url: "",
     });
+    setEditingProduct(null);
   };
 
-  const handlePublish = () => {
-    toast({
-      title: "✅ Product Published",
-      description: "Product is now live in your store",
-    });
+  const handleOpenDialog = (product?: any) => {
+    if (product) {
+      setEditingProduct(product);
+      setFormData({
+        name: product.name,
+        price: product.price.toString(),
+        description: product.description || "",
+        stock: product.stock.toString(),
+        image_url: product.image_url || "",
+      });
+    } else {
+      resetForm();
+    }
+    setIsDialogOpen(true);
+  };
+
+  const handleSave = () => {
+    const productData = {
+      name: formData.name,
+      price: parseFloat(formData.price),
+      description: formData.description || null,
+      stock: parseInt(formData.stock),
+      image_url: formData.image_url || null,
+    };
+
+    if (editingProduct) {
+      updateProduct({ id: editingProduct.id, updates: productData });
+    } else {
+      createProduct(productData);
+    }
+
+    setIsDialogOpen(false);
+    resetForm();
+  };
+
+  const handleDelete = (id: string) => {
+    deleteProduct(id);
+    setDeleteConfirm(null);
   };
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
-        {/* Page Header */}
-        <div className="flex flex-col space-y-2">
-          <h1 className="text-3xl font-bold text-foreground">📦 Add New Product</h1>
-          <p className="text-muted-foreground">Fill in the details below to add a new product to your store.</p>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
+              <Package className="h-8 w-8 text-primary" />
+              পণ্য ব্যবস্থাপনা
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              আপনার পণ্য যোগ, সম্পাদনা এবং মুছে ফেলুন
+            </p>
+          </div>
+          <Button onClick={() => handleOpenDialog()} className="gap-2">
+            <Plus className="h-4 w-4" />
+            নতুন পণ্য যোগ করুন
+          </Button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column - Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            
-            {/* Basic Information Card */}
-            <Card className="shadow-md">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Package className="h-5 w-5 text-primary" />
-                  Basic Information
-                </CardTitle>
-                <CardDescription>
-                  Enter the basic details about your product
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="productName">Product Name *</Label>
-                    <Input
-                      id="productName"
-                      value={formData.name}
-                      onChange={(e) => handleInputChange("name", e.target.value)}
-                      placeholder="Enter product name"
-                      className="focus:ring-primary"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="sku">SKU / Product Code</Label>
-                    <Input
-                      id="sku"
-                      value={formData.sku}
-                      onChange={(e) => handleInputChange("sku", e.target.value)}
-                      placeholder="e.g., PROD-001"
-                      className="focus:ring-primary"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="description">Product Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => handleInputChange("description", e.target.value)}
-                    placeholder="Describe your product..."
-                    className="min-h-32 focus:ring-primary"
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Images & Media Card */}
-            <Card className="shadow-md">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ImageIcon className="h-5 w-5 text-primary" />
-                  Images & Media
-                </CardTitle>
-                <CardDescription>
-                  Upload product images and set primary image
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {/* Upload Area */}
-                <div className="border-2 border-dashed border-muted rounded-lg p-8 text-center">
-                  <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">
-                      Drag & drop images here, or click to browse
-                    </p>
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="hidden"
-                      id="imageUpload"
-                    />
-                    <Button 
-                      variant="outline" 
-                      onClick={() => document.getElementById('imageUpload')?.click()}
-                    >
-                      Choose Files
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Image Previews */}
-                {uploadedImages.length > 0 && (
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {uploadedImages.map((image, index) => (
-                      <div key={index} className="relative group">
-                        <img
-                          src={image}
-                          alt={`Product ${index + 1}`}
-                          className="w-full h-24 object-cover rounded-lg border"
-                        />
-                        <div className="absolute top-2 right-2 flex gap-1">
-                          {index === primaryImageIndex && (
-                            <Badge variant="default" className="text-xs">Primary</Badge>
-                          )}
+        {/* Products Table */}
+        <Card>
+          <CardHeader>
+            <CardTitle>পণ্যের তালিকা</CardTitle>
+            <CardDescription>
+              মোট {products.length}টি পণ্য
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : products.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">
+                <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>কোনো পণ্য নেই। উপরে "নতুন পণ্য যোগ করুন" বাটনে ক্লিক করুন।</p>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>নাম</TableHead>
+                    <TableHead>দাম</TableHead>
+                    <TableHead>স্টক</TableHead>
+                    <TableHead>বিবরণ</TableHead>
+                    <TableHead className="text-right">অ্যাকশন</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {products.map((product) => (
+                    <TableRow key={product.id}>
+                      <TableCell className="font-medium">{product.name}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">৳{product.price}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={product.stock > 0 ? "default" : "destructive"}>
+                          {product.stock}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="max-w-xs truncate">
+                        {product.description || "—"}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
                           <Button
-                            variant="destructive"
-                            size="icon"
-                            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                            onClick={() => removeImage(index)}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleOpenDialog(product)}
                           >
-                            <X className="h-3 w-3" />
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDeleteConfirm(product.id)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="absolute bottom-1 left-1 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={() => setPrimaryImageIndex(index)}
-                        >
-                          Set Primary
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
 
-            {/* Category & Tags Card */}
-            <Card className="shadow-md">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Tag className="h-5 w-5 text-primary" />
-                  Category & Tags
-                </CardTitle>
-                <CardDescription>
-                  Organize your product with categories and tags
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Main Category</Label>
-                  <Select value={formData.category} onValueChange={(value) => handleInputChange("category", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="electronics">Electronics</SelectItem>
-                      <SelectItem value="clothing">Clothing</SelectItem>
-                      <SelectItem value="home">Home & Garden</SelectItem>
-                      <SelectItem value="books">Books</SelectItem>
-                      <SelectItem value="sports">Sports & Outdoors</SelectItem>
-                      <SelectItem value="toys">Toys & Games</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div className="space-y-2">
-                  <Label>Tags</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      value={newTag}
-                      onChange={(e) => setNewTag(e.target.value)}
-                      placeholder="Add a tag..."
-                      onKeyPress={(e) => e.key === 'Enter' && addTag()}
-                    />
-                    <Button type="button" onClick={addTag} variant="outline">
-                      Add
-                    </Button>
-                  </div>
-                  {formData.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {formData.tags.map((tag) => (
-                        <Badge key={tag} variant="secondary" className="flex items-center gap-1">
-                          {tag}
-                          <X 
-                            className="h-3 w-3 cursor-pointer" 
-                            onClick={() => removeTag(tag)}
-                          />
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+        {/* Add/Edit Dialog */}
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>
+                {editingProduct ? "পণ্য সম্পাদনা করুন" : "নতুন পণ্য যোগ করুন"}
+              </DialogTitle>
+              <DialogDescription>
+                পণ্যের তথ্য দিন এবং সেভ করুন
+              </DialogDescription>
+            </DialogHeader>
 
-          </div>
-
-          {/* Right Column - Sidebar Cards */}
-          <div className="space-y-6">
-            
-            {/* Pricing & Inventory Card */}
-            <Card className="shadow-md">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <DollarSign className="h-5 w-5 text-primary" />
-                  Pricing & Inventory
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="regularPrice">Regular Price *</Label>
+                  <Label htmlFor="name">পণ্যের নাম *</Label>
                   <Input
-                    id="regularPrice"
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => handleInputChange("name", e.target.value)}
+                    placeholder="উদাহরণ: T-Shirt"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="price">দাম (টাকা) *</Label>
+                  <Input
+                    id="price"
                     type="number"
-                    value={formData.regularPrice}
-                    onChange={(e) => handleInputChange("regularPrice", e.target.value)}
-                    placeholder="0.00"
-                    className="focus:ring-primary"
+                    value={formData.price}
+                    onChange={(e) => handleInputChange("price", e.target.value)}
+                    placeholder="৫০০"
                   />
                 </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="discountPrice">Discount Price</Label>
-                  <Input
-                    id="discountPrice"
-                    type="number"
-                    value={formData.discountPrice}
-                    onChange={(e) => handleInputChange("discountPrice", e.target.value)}
-                    placeholder="0.00"
-                    className="focus:ring-primary"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="trackInventory">Track Inventory</Label>
-                  <Switch
-                    id="trackInventory"
-                    checked={formData.trackInventory}
-                    onCheckedChange={(checked) => handleInputChange("trackInventory", checked)}
-                  />
-                </div>
-
-                {formData.trackInventory && (
-                  <div className="space-y-2">
-                    <Label htmlFor="stockQuantity">Stock Quantity</Label>
-                    <Input
-                      id="stockQuantity"
-                      type="number"
-                      value={formData.stockQuantity}
-                      onChange={(e) => handleInputChange("stockQuantity", e.target.value)}
-                      placeholder="0"
-                      className="focus:ring-primary"
-                    />
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Shipping Details Card */}
-            <Card className="shadow-md">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Truck className="h-5 w-5 text-primary" />
-                  Shipping Details
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="weight">Weight (kg)</Label>
-                  <Input
-                    id="weight"
-                    type="number"
-                    value={formData.weight}
-                    onChange={(e) => handleInputChange("weight", e.target.value)}
-                    placeholder="0.0"
-                    className="focus:ring-primary"
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="dimensions">Dimensions (L x W x H)</Label>
-                  <Input
-                    id="dimensions"
-                    value={formData.dimensions}
-                    onChange={(e) => handleInputChange("dimensions", e.target.value)}
-                    placeholder="e.g., 10 x 5 x 3 cm"
-                    className="focus:ring-primary"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="freeShipping">Free Shipping</Label>
-                  <Switch
-                    id="freeShipping"
-                    checked={formData.freeShipping}
-                    onCheckedChange={(checked) => handleInputChange("freeShipping", checked)}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* SEO & Visibility Card */}
-            <Card className="shadow-md">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Search className="h-5 w-5 text-primary" />
-                  SEO & Visibility
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="metaTitle">Meta Title</Label>
-                  <Input
-                    id="metaTitle"
-                    value={formData.metaTitle}
-                    onChange={(e) => handleInputChange("metaTitle", e.target.value)}
-                    placeholder="SEO title..."
-                    className="focus:ring-primary"
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="metaDescription">Meta Description</Label>
-                  <Textarea
-                    id="metaDescription"
-                    value={formData.metaDescription}
-                    onChange={(e) => handleInputChange("metaDescription", e.target.value)}
-                    placeholder="SEO description..."
-                    className="min-h-20 focus:ring-primary"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="isVisible" className="flex items-center gap-2">
-                    <Eye className="h-4 w-4" />
-                    Product Visible
-                  </Label>
-                  <Switch
-                    id="isVisible"
-                    checked={formData.isVisible}
-                    onCheckedChange={(checked) => handleInputChange("isVisible", checked)}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-          </div>
-        </div>
-
-        {/* Action Buttons - Sticky Footer */}
-        <div className="sticky bottom-6 z-10">
-          <Card className="shadow-lg border-t">
-            <CardContent className="p-4">
-              <div className="flex flex-col sm:flex-row gap-3 justify-end">
-                <Button variant="outline" className="order-3 sm:order-1">
-                  Cancel
-                </Button>
-                <Button 
-                  variant="secondary" 
-                  onClick={handleSaveDraft}
-                  className="order-2 flex items-center gap-2"
-                >
-                  <Save className="h-4 w-4" />
-                  Save Draft
-                </Button>
-                <Button 
-                  onClick={handlePublish}
-                  className="order-1 sm:order-3 flex items-center gap-2 bg-primary hover:bg-primary-dark"
-                >
-                  <Eye className="h-4 w-4" />
-                  Publish Product
-                </Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="stock">স্টক *</Label>
+                <Input
+                  id="stock"
+                  type="number"
+                  value={formData.stock}
+                  onChange={(e) => handleInputChange("stock", e.target.value)}
+                  placeholder="১০"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="description">বিবরণ</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => handleInputChange("description", e.target.value)}
+                  placeholder="পণ্যের বিস্তারিত..."
+                  className="min-h-24"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="image_url">ছবির URL (ঐচ্ছিক)</Label>
+                <Input
+                  id="image_url"
+                  value={formData.image_url}
+                  onChange={(e) => handleInputChange("image_url", e.target.value)}
+                  placeholder="https://example.com/image.jpg"
+                />
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                বাতিল
+              </Button>
+              <Button 
+                onClick={handleSave}
+                disabled={!formData.name || !formData.price || !formData.stock}
+              >
+                সেভ করুন
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Confirmation */}
+        <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>আপনি কি নিশ্চিত?</AlertDialogTitle>
+              <AlertDialogDescription>
+                এই পণ্যটি মুছে ফেলা হবে। এই কাজ পূর্বাবস্থায় ফেরানো যাবে না।
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>বাতিল</AlertDialogCancel>
+              <AlertDialogAction onClick={() => deleteConfirm && handleDelete(deleteConfirm)}>
+                মুছে ফেলুন
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </DashboardLayout>
   );

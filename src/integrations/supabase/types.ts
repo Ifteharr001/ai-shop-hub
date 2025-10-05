@@ -62,6 +62,45 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_messages: {
+        Row: {
+          ai_reply: string | null
+          created_at: string
+          customer_name: string | null
+          customer_phone: string | null
+          detected_intent: string | null
+          detected_products: string[] | null
+          id: string
+          message_text: string
+          platform: string
+          user_id: string
+        }
+        Insert: {
+          ai_reply?: string | null
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          detected_intent?: string | null
+          detected_products?: string[] | null
+          id?: string
+          message_text: string
+          platform: string
+          user_id: string
+        }
+        Update: {
+          ai_reply?: string | null
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          detected_intent?: string | null
+          detected_products?: string[] | null
+          id?: string
+          message_text?: string
+          platform?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       deliveries: {
         Row: {
           actual_delivery_date: string | null
@@ -141,6 +180,42 @@ export type Database = {
           created_at?: string
           delivery_fee_paid_by?: string
           id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string
+          price: number
+          stock: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+          price: number
+          stock?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+          price?: number
+          stock?: number
           updated_at?: string
           user_id?: string
         }

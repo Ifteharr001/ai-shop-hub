@@ -14,6 +14,7 @@ import PaymentReminders from "./pages/PaymentReminders";
 import BroadcastMessages from "./pages/BroadcastMessages";
 import AddProduct from "./pages/AddProduct";
 import TestAutoReply from "./pages/TestAutoReply";
+import TestAutoReplyNew from "./pages/TestAutoReplyNew";
 import ManageCustomers from "./pages/ManageCustomers";
 import Analytics from "./pages/Analytics";
 import SendForm from "./pages/SendForm";
@@ -48,6 +49,7 @@ const App = () => {
           <Route path="/broadcast" element={<BroadcastMessages />} />
           <Route path="/add-product" element={<AddProduct />} />
           <Route path="/test-auto-reply" element={<TestAutoReply />} />
+          <Route path="/test-ai-reply" element={<TestAutoReplyNew />} />
           <Route path="/customers" element={<ManageCustomers />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/send-form" element={<SendForm />} />
