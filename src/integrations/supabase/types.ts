@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      conversation_state: {
+        Row: {
+          created_at: string
+          customer_name: string | null
+          customer_phone: string
+          delivery_address: string | null
+          id: string
+          is_complete: boolean
+          last_updated: string
+          phone_number: string | null
+          platform: string
+          product_name: string | null
+          product_size: string | null
+          quantity: number | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_name?: string | null
+          customer_phone: string
+          delivery_address?: string | null
+          id?: string
+          is_complete?: boolean
+          last_updated?: string
+          phone_number?: string | null
+          platform: string
+          product_name?: string | null
+          product_size?: string | null
+          quantity?: number | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string
+          delivery_address?: string | null
+          id?: string
+          is_complete?: boolean
+          last_updated?: string
+          phone_number?: string | null
+          platform?: string
+          product_name?: string | null
+          product_size?: string | null
+          quantity?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       courier_connections: {
         Row: {
           api_key: string | null
@@ -180,6 +228,60 @@ export type Database = {
           created_at?: string
           delivery_fee_paid_by?: string
           id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          created_at: string
+          customer_address: string
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          notes: string | null
+          payment_status: string | null
+          product_name: string
+          product_size: string | null
+          quantity: number
+          source: string
+          status: string
+          total_amount: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_address: string
+          customer_name: string
+          customer_phone?: string | null
+          id?: string
+          notes?: string | null
+          payment_status?: string | null
+          product_name: string
+          product_size?: string | null
+          quantity?: number
+          source: string
+          status?: string
+          total_amount?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_address?: string
+          customer_name?: string
+          customer_phone?: string | null
+          id?: string
+          notes?: string | null
+          payment_status?: string | null
+          product_name?: string
+          product_size?: string | null
+          quantity?: number
+          source?: string
+          status?: string
+          total_amount?: number | null
           updated_at?: string
           user_id?: string
         }

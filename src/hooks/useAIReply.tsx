@@ -7,7 +7,7 @@ export const useAIReply = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
 
-  const generateReply = async (message: string, products: Product[], platform: string = 'messenger') => {
+  const generateReply = async (message: string, products: Product[], platform: string = 'messenger', customerPhone?: string) => {
     setIsGenerating(true);
     
     try {
@@ -20,7 +20,8 @@ export const useAIReply = () => {
             stock: p.stock,
             description: p.description
           })),
-          platform
+          platform,
+          customerPhone
         }
       });
 
