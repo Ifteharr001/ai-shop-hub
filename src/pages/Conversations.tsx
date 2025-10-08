@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   AlertCircle
 } from "lucide-react"
+import { toast } from "sonner"
 
 interface ConversationItem {
   customer_phone: string;
@@ -115,6 +116,33 @@ const Conversations = () => {
       instagram: 1,
       whatsapp: 3
     })
+  }
+
+  const seedSampleConversations = async () => {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      toast.error("Please sign up or log in first")
+      return
+    }
+    const now = Date.now()
+    const rows = [
+      { customer_phone: "01712345678", customer_name: "Abir Hossain", message_text: "Hello, I want to know about your product", platform: "messenger", user_id: user.id, created_at: new Date(now - 5*60*1000).toISOString() },
+      { customer_phone: "01712345678", customer_name: "Abir Hossain", message_text: "How much is the price?", platform: "messenger", user_id: user.id, created_at: new Date(now - 3*60*1000).toISOString() },
+      { customer_phone: "01798765432", customer_name: "Sadia Akter", message_text: "Hi, I want to place an order", platform: "messenger", user_id: user.id, created_at: new Date(now - 10*60*1000).toISOString() },
+      { customer_phone: "01556789012", customer_name: "Rakib Ahmed", message_text: "Is the product in stock?", platform: "instagram", user_id: user.id, created_at: new Date(now - 15*60*1000).toISOString() },
+      { customer_phone: "01634567890", customer_name: "Taniya Rahman", message_text: "What’s the delivery charge?", platform: "whatsapp", user_id: user.id, created_at: new Date(now - 20*60*1000).toISOString() },
+      { customer_phone: "01723456789", customer_name: "Farhan Islam", message_text: "What color options are available?", platform: "whatsapp", user_id: user.id, created_at: new Date(now - 25*60*1000).toISOString() },
+      { customer_phone: "01845678901", customer_name: "Nusrat Jahan", message_text: "Please share size chart", platform: "whatsapp", user_id: user.id, created_at: new Date(now - 30*60*1000).toISOString() },
+    ]
+    const { error } = await supabase.from('customer_messages').insert(rows)
+    if (error) {
+      console.error(error)
+      toast.error("Failed to add sample conversations")
+    } else {
+      toast.success("Sample conversations added")
+      await loadConversations()
+      await loadUnreadCounts()
+    }
   }
 
   const handleSend = async () => {
@@ -216,7 +244,8 @@ const Conversations = () => {
               {filteredConversations.length === 0 ? (
                 <div className="p-8 text-center text-muted-foreground">
                   <ShoppingBag className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">No conversations yet</p>
+                  <p className="text-sm mb-3">No conversations yet</p>
+                  <Button size="sm" onClick={seedSampleConversations}>Add sample conversations</Button>
                 </div>
               ) : (
                 filteredConversations.map((conversation) => (
