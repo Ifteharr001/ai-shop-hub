@@ -48,7 +48,6 @@ const quickActions = [
   { title: "Add Product", url: "/add-product", icon: Plus },
   { title: "Send Broadcast", url: "/broadcast", icon: Send },
   { title: "Test AI Reply", url: "/test-ai-reply", icon: TestTube },
-  { title: "AI Order Collection", url: "/conversations-ai", icon: MessageSquare },
 ]
 
 export function AppSidebar() {
