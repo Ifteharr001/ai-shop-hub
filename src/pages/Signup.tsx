@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { MessageSquare, Zap, TrendingUp, Mail, Lock, User, Chrome } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -17,7 +18,9 @@ const Signup = () => {
     confirmPassword: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (formData.password !== formData.confirmPassword) {
@@ -30,13 +33,52 @@ const Signup = () => {
       return;
     }
 
-    toast.success("Account created successfully!");
-    navigate("/conversations");
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/conversations`,
+          data: {
+            full_name: formData.fullName,
+          },
+        },
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+
+      if (data.user) {
+        toast.success("Account created successfully!");
+        navigate("/conversations");
+      }
+    } catch (error) {
+      toast.error("An error occurred during signup");
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSocialLogin = (provider: string) => {
-    toast.success(`Signing up with ${provider}...`);
-    navigate("/conversations");
+  const handleSocialLogin = async (provider: "google" | "facebook") => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: provider,
+        options: {
+          redirectTo: `${window.location.origin}/conversations`,
+        },
+      });
+
+      if (error) {
+        toast.error(error.message);
+      }
+    } catch (error) {
+      toast.error("An error occurred during social login");
+      console.error(error);
+    }
   };
 
   return (
@@ -109,6 +151,7 @@ const Signup = () => {
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                     className="pl-10"
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
@@ -126,6 +169,7 @@ const Signup = () => {
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="pl-10"
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
@@ -143,6 +187,7 @@ const Signup = () => {
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     className="pl-10"
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
@@ -160,13 +205,14 @@ const Signup = () => {
                     onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                     className="pl-10"
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
 
               {/* Submit Button */}
-              <Button type="submit" className="w-full h-11 text-base font-semibold">
-                Create Free Account
+              <Button type="submit" className="w-full h-11 text-base font-semibold" disabled={isLoading}>
+                {isLoading ? "Creating Account..." : "Create Free Account"}
               </Button>
 
               {/* Terms */}
@@ -196,8 +242,9 @@ const Signup = () => {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => handleSocialLogin("Google")}
+                  onClick={() => handleSocialLogin("google")}
                   className="h-11"
+                  disabled={isLoading}
                 >
                   <Chrome className="mr-2 h-4 w-4" />
                   Google
@@ -205,8 +252,9 @@ const Signup = () => {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => handleSocialLogin("Facebook")}
+                  onClick={() => handleSocialLogin("facebook")}
                   className="h-11"
+                  disabled={isLoading}
                 >
                   <svg className="mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -218,7 +266,7 @@ const Signup = () => {
               {/* Login Link */}
               <p className="text-sm text-center text-muted-foreground pt-2">
                 Already have an account?{" "}
-                <Link to="/conversations" className="text-primary font-semibold hover:underline">
+                <Link to="/login" className="text-primary font-semibold hover:underline">
                   Login
                 </Link>
               </p>
